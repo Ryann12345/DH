@@ -183,8 +183,24 @@ function toggleContactSelection(contactId) {
   const index = selectedContactIds.value.indexOf(contactId)
   if (index === -1) {
     selectedContactIds.value.push(contactId)
+    if (!selectedContactId.value) {
+      selectedContactId.value = contactId
+      if (isMobile.value) {
+        mobileView.value = 'detail'
+      }
+    }
   } else {
     selectedContactIds.value.splice(index, 1)
+    if (selectedContactId.value === contactId) {
+      if (selectedContactIds.value.length > 0) {
+        selectedContactId.value = selectedContactIds.value[0]
+      } else {
+        selectedContactId.value = null
+        if (isMobile.value) {
+          mobileView.value = 'list'
+        }
+      }
+    }
   }
   selectAll.value = selectedContactIds.value.length === filteredContacts.value.length &&
                      filteredContacts.value.length > 0
@@ -195,6 +211,17 @@ function toggleSelectAll() {
     selectedContactIds.value = filteredContacts.value.map(c => c.id)
   } else {
     selectedContactIds.value = []
+    selectedContactId.value = null
+    if (isMobile.value) {
+      mobileView.value = 'list'
+    }
+  }
+  
+  if (selectedContactIds.value.length > 0 && !selectedContactId.value) {
+    selectedContactId.value = selectedContactIds.value[0]
+    if (isMobile.value) {
+      mobileView.value = 'detail'
+    }
   }
 }
 
@@ -520,13 +547,14 @@ function toggleGroupInForm(groupId) {
             :class="{ 'd-none d-md-block': isMobile && mobileView !== 'list' }"
           >
             <div class="p-3">
-              <div class="row g-2 mb-4">
+              <div class="row g-1 mb-3">
                 <div class="col-12">
                   <StatsCard 
                     icon="👥" 
                     title="总联系人" 
                     :value="statistics.totalContacts" 
                     variant="primary"
+                    :compact="true"
                   />
                 </div>
                 <div class="col-6">
@@ -535,6 +563,7 @@ function toggleGroupInForm(groupId) {
                     title="收藏" 
                     :value="statistics.favoriteContacts" 
                     variant="warning"
+                    :compact="true"
                   />
                 </div>
                 <div class="col-6">
@@ -543,6 +572,7 @@ function toggleGroupInForm(groupId) {
                     title="近期联系" 
                     :value="statistics.recentContacts" 
                     variant="success"
+                    :compact="true"
                   />
                 </div>
               </div>
@@ -647,14 +677,15 @@ function toggleGroupInForm(groupId) {
                   </span>
                 </h6>
                 
-                <div v-if="filteredContacts.length > 0" class="d-flex gap-1">
-                  <div class="form-check">
+                <div v-if="filteredContacts.length > 0" class="d-flex gap-2">
+                  <div class="form-check d-flex align-items-center">
                     <input 
                       type="checkbox" 
-                      class="form-check-input"
+                      class="form-check-input me-1"
                       :checked="selectAll"
                       @change="toggleSelectAll"
                     />
+                    <label class="form-check-label small text-muted">全选</label>
                   </div>
                   
                   <button 
@@ -662,14 +693,14 @@ function toggleGroupInForm(groupId) {
                     class="btn btn-sm btn-outline-danger"
                     @click="openBatchDeleteConfirmModal"
                   >
-                    🗑️
+                    🗑️ 删除
                   </button>
                   <button 
                     v-if="selectedContactIds.length > 0"
                     class="btn btn-sm btn-outline-primary"
                     @click="openBatchGroupModal"
                   >
-                    👥
+                    👥 改分组
                   </button>
                 </div>
               </div>
@@ -689,44 +720,66 @@ function toggleGroupInForm(groupId) {
                 <div 
                   v-for="contact in filteredContacts" 
                   :key="contact.id"
-                  class="list-group-item list-group-item-action"
+                  class="list-group-item list-group-item-action py-2"
                   :class="{ 'active': selectedContactId === contact.id }"
                   @click="selectContact(contact.id)"
                 >
-                  <div class="d-flex justify-content-between align-items-start">
-                    <div class="d-flex">
-                      <div class="form-check me-2" @click.stop>
-                        <input 
-                          type="checkbox" 
-                          class="form-check-input"
-                          :checked="selectedContactIds.includes(contact.id)"
-                          @change="toggleContactSelection(contact.id)"
-                        />
-                      </div>
-                      
-                      <div>
-                        <div class="d-flex align-items-center">
-                          <div 
-                            class="avatar rounded-circle d-flex align-items-center justify-content-center me-2 text-white fw-bold"
-                            style="width: 40px; height: 40px; background-color: #6c757d;"
-                          >
-                            {{ (contact.firstName[0] || '') + (contact.lastName[0] || '') }}
-                          </div>
-                          
-                          <div>
-                            <div class="d-flex align-items-center">
-                              <span class="fw-medium">
-                                {{ contact.firstName }} {{ contact.lastName }}
-                              </span>
-                              <span v-if="contact.isFavorite" class="ms-1 text-warning">⭐</span>
-                            </div>
-                            <small class="text-muted d-block">
-                              {{ contact.company || contact.email || contact.phone || '无联系方式' }}
-                            </small>
+                  <div class="d-flex gap-2">
+                    <div class="form-check flex-shrink-0 pt-1" @click.stop>
+                      <input 
+                        type="checkbox" 
+                        class="form-check-input"
+                        :checked="selectedContactIds.includes(contact.id)"
+                        @change="toggleContactSelection(contact.id)"
+                      />
+                    </div>
+                    
+                    <div class="flex-grow-1 min-w-0">
+                      <div class="d-flex align-items-center gap-2 mb-1">
+                        <div 
+                          class="avatar rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                          style="width: 32px; height: 32px; font-size: 0.75rem; background-color: #6c757d;"
+                        >
+                          {{ (contact.firstName[0] || '') + (contact.lastName[0] || '') }}
+                        </div>
+                        
+                        <div class="min-w-0">
+                          <div class="d-flex align-items-center gap-1">
+                            <span class="fw-medium text-truncate">
+                              {{ contact.firstName }} {{ contact.lastName }}
+                            </span>
+                            <span v-if="contact.isFavorite" class="text-warning flex-shrink-0">⭐</span>
                           </div>
                         </div>
                         
-                        <div v-if="contact.tags.length > 0" class="mt-1 ms-5 d-flex flex-wrap gap-1">
+                        <div class="ms-auto flex-shrink-0">
+                          <div 
+                            class="badge rounded-pill"
+                            :style="{ 
+                              backgroundColor: getRelationshipScoreColor(contact.relationshipScore) + '20',
+                              color: getRelationshipScoreColor(contact.relationshipScore)
+                            }"
+                          >
+                            {{ getRelationshipScoreLabel(contact.relationshipScore) }}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="ms-5">
+                        <div v-if="contact.phone" class="d-flex align-items-center gap-1 text-muted small mb-1">
+                          <span>📞</span>
+                          <span class="text-truncate">{{ contact.phone }}</span>
+                        </div>
+                        <div v-if="contact.email" class="d-flex align-items-center gap-1 text-muted small mb-1">
+                          <span>📧</span>
+                          <span class="text-truncate">{{ contact.email }}</span>
+                        </div>
+                        <div v-if="contact.company" class="d-flex align-items-center gap-1 text-muted small mb-1">
+                          <span>🏢</span>
+                          <span class="text-truncate">{{ contact.company }}</span>
+                        </div>
+                        
+                        <div v-if="contact.tags.length > 0" class="d-flex flex-wrap gap-1 mt-1">
                           <TagComponent 
                             v-for="tagId in contact.tags" 
                             :key="tagId"
@@ -735,22 +788,11 @@ function toggleGroupInForm(groupId) {
                             size="sm"
                           />
                         </div>
+                        
+                        <div v-if="contact.lastContacted" class="text-muted small mt-1">
+                          📅 最近联系: {{ formatRelativeTime(contact.lastContacted) }}
+                        </div>
                       </div>
-                    </div>
-                    
-                    <div class="text-end">
-                      <div 
-                        class="badge rounded-pill"
-                        :style="{ 
-                          backgroundColor: getRelationshipScoreColor(contact.relationshipScore) + '20',
-                          color: getRelationshipScoreColor(contact.relationshipScore)
-                        }"
-                      >
-                        {{ getRelationshipScoreLabel(contact.relationshipScore) }}
-                      </div>
-                      <small v-if="contact.lastContacted" class="text-muted d-block mt-1">
-                        {{ formatRelativeTime(contact.lastContacted) }}
-                      </small>
                     </div>
                   </div>
                 </div>
@@ -774,8 +816,8 @@ function toggleGroupInForm(groupId) {
             </div>
 
             <div v-else class="h-100 d-flex flex-column overflow-hidden">
-              <div class="p-3 border-bottom bg-light">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="p-2 border-bottom bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
                   <button 
                     v-if="isMobile"
                     class="btn btn-sm btn-link p-0 text-muted"
@@ -785,7 +827,7 @@ function toggleGroupInForm(groupId) {
                   </button>
                   
                   <div class="flex-grow-1 text-center" :class="{ 'ms-3': isMobile }">
-                    <h5 class="mb-0 fw-bold">
+                    <h5 class="mb-0 fw-bold h6">
                       {{ selectedContact.firstName }} {{ selectedContact.lastName }}
                     </h5>
                     <small class="text-muted">{{ selectedContact.company || selectedContact.position || '无公司信息' }}</small>
@@ -795,18 +837,21 @@ function toggleGroupInForm(groupId) {
                     <button 
                       class="btn btn-sm btn-outline-warning"
                       @click="toggleFavorite"
+                      title="收藏"
                     >
                       {{ selectedContact.isFavorite ? '⭐' : '☆' }}
                     </button>
                     <button 
                       class="btn btn-sm btn-outline-primary"
                       @click="openEditContactModal"
+                      title="编辑"
                     >
                       ✏️
                     </button>
                     <button 
                       class="btn btn-sm btn-outline-danger"
                       @click="confirmDeleteContact"
+                      title="删除"
                     >
                       🗑️
                     </button>
@@ -832,13 +877,13 @@ function toggleGroupInForm(groupId) {
               </div>
 
               <div class="flex-grow-1 overflow-auto">
-                <div class="p-3 border-bottom">
-                  <h6 class="text-muted text-uppercase small fw-bold mb-3">基本信息</h6>
+                <div class="p-2 border-bottom">
+                  <h6 class="text-muted text-uppercase small fw-bold mb-2">基本信息</h6>
                   
-                  <div class="row g-3">
+                  <div class="row g-2">
                     <div class="col-6" v-if="selectedContact.email">
                       <small class="text-muted d-block">邮箱</small>
-                      <a :href="'mailto:' + selectedContact.email" class="text-decoration-none">
+                      <a :href="'mailto:' + selectedContact.email" class="text-decoration-none text-truncate d-block">
                         📧 {{ selectedContact.email }}
                       </a>
                     </div>
@@ -850,15 +895,15 @@ function toggleGroupInForm(groupId) {
                     </div>
                     <div class="col-6" v-if="selectedContact.company">
                       <small class="text-muted d-block">公司</small>
-                      <span>🏢 {{ selectedContact.company }}</span>
+                      <span class="text-truncate d-block">🏢 {{ selectedContact.company }}</span>
                     </div>
                     <div class="col-6" v-if="selectedContact.position">
                       <small class="text-muted d-block">职位</small>
-                      <span>💼 {{ selectedContact.position }}</span>
+                      <span class="text-truncate d-block">💼 {{ selectedContact.position }}</span>
                     </div>
                     <div class="col-12" v-if="selectedContact.address">
                       <small class="text-muted d-block">地址</small>
-                      <span>📍 {{ selectedContact.address }}</span>
+                      <span class="text-truncate d-block">📍 {{ selectedContact.address }}</span>
                     </div>
                     <div class="col-6" v-if="selectedContact.birthday">
                       <small class="text-muted d-block">生日</small>
@@ -884,14 +929,14 @@ function toggleGroupInForm(groupId) {
                     </div>
                   </div>
                   
-                  <div v-if="selectedContact.notes" class="mt-3">
+                  <div v-if="selectedContact.notes" class="mt-2">
                     <small class="text-muted d-block">备注</small>
-                    <p class="mb-0 mt-1 text-secondary">{{ selectedContact.notes }}</p>
+                    <p class="mb-0 mt-1 text-secondary small">{{ selectedContact.notes }}</p>
                   </div>
                 </div>
 
-                <div class="p-3">
-                  <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="p-2">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
                     <h6 class="text-muted text-uppercase small fw-bold mb-0">互动时间线</h6>
                     <button 
                       class="btn btn-sm btn-primary"

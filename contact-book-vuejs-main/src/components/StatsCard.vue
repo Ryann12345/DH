@@ -29,6 +29,10 @@ const props = defineProps({
   trendText: {
     type: String,
     default: ''
+  },
+  compact: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -60,20 +64,32 @@ const trendColor = computed(() => {
 </script>
 
 <template>
-  <div class="stats-card card border-0 shadow-sm">
-    <div class="card-body p-4">
-      <div class="d-flex justify-content-between align-items-start">
+  <div 
+    class="stats-card card border-0 shadow-sm"
+    :class="{ 'stats-card-compact': compact }"
+  >
+    <div class="card-body" :class="compact ? 'p-2' : 'p-4'">
+      <div class="d-flex justify-content-between align-items-center" :class="{ 'align-items-start': !compact }">
         <div class="flex-grow-1">
-          <p class="stats-card-title text-muted mb-1 small text-uppercase fw-bold">
+          <p 
+            class="stats-card-title text-muted mb-0 small text-uppercase fw-bold"
+            :class="{ 'mb-1': !compact }"
+          >
             {{ title }}
           </p>
-          <h3 class="stats-card-value mb-0 display-6 fw-bold" :class="variantClasses.text">
+          <h3 
+            class="stats-card-value mb-0 fw-bold" 
+            :class="[
+              variantClasses.text,
+              compact ? 'h5 mb-0' : 'display-6'
+            ]"
+          >
             {{ value }}
           </h3>
-          <p v-if="subtitle" class="stats-card-subtitle text-muted small mt-1 mb-0">
+          <p v-if="subtitle && !compact" class="stats-card-subtitle text-muted small mt-1 mb-0">
             {{ subtitle }}
           </p>
-          <div v-if="trend !== 0 || trendText" class="d-flex align-items-center mt-2">
+          <div v-if="(trend !== 0 || trendText) && !compact" class="d-flex align-items-center mt-2">
             <span :class="trendColor" class="small fw-medium me-1">
               {{ trendIcon }} {{ Math.abs(trend) }}%
             </span>
@@ -85,7 +101,9 @@ const trendColor = computed(() => {
         <div 
           class="stats-card-icon d-flex align-items-center justify-content-center rounded-circle"
           :class="variantClasses.iconBg"
-          style="width: 50px; height: 50px; font-size: 1.5rem;"
+          :style="compact 
+            ? 'width: 28px; height: 28px; font-size: 0.875rem;' 
+            : 'width: 50px; height: 50px; font-size: 1.5rem;'"
         >
           {{ icon }}
         </div>
