@@ -1,37 +1,24 @@
 <script setup>
-import { RouterLink, RouterView } from "vue-router"
+import { RouterView } from "vue-router"
 </script>
 
 <template>
-  <div className="container d-flex justify-content-center">
-    <div className="col-6">
-      <header>
-        <div class="wrapper py-4 text-center bg-light">
-          <h1>Contact Book</h1>
-          <nav class="py-2">
-            <RouterLink to="/">Contacts</RouterLink>
-            <RouterLink to="/new">New Contact</RouterLink>
-          </nav>
-        </div>
-      </header>
-
-      <RouterView />
-    </div>
-  </div>
+  <RouterView />
 </template>
 
-<style scoped>
-nav a.menu-active {
-  font-weight: bolder;
+<style>
+* {
+  box-sizing: border-box;
 }
 
-nav a {
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
-  color: rgb(24, 97, 73) !important;
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
-nav a:first-of-type {
-  border: 0;
+html, body, #app {
+  height: 100%;
+  overflow: hidden;
 }
 </style>
